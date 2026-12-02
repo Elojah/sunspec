@@ -17,7 +17,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/elojah/sunspec/model"
+	"github.com/elojah/sunspec/v2/model"
 )
 
 func main() {

@@ -6,10 +6,10 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/elojah/sunspec"
-	"github.com/elojah/sunspec/modbus"
-	"github.com/elojah/sunspec/model"
-	"github.com/elojah/sunspec/simulator"
+	"github.com/elojah/modbus"
+	"github.com/elojah/sunspec/v2"
+	"github.com/elojah/sunspec/v2/model"
+	"github.com/elojah/sunspec/v2/simulator"
 )
 
 // wMax is the simulated inverter's maximum power, in watts.

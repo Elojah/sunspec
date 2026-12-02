@@ -1,6 +1,6 @@
 package sunspec
 
-import "github.com/elojah/sunspec/model"
+import "github.com/elojah/sunspec/v2/model"
 
 // Group is a group of a model laid out on its registers: the model's own group, or one repetition of a group in it,
 // such as one of model 160's MPPT modules. It is valid until the model's next Read.

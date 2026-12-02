@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/elojah/sunspec/modbus"
-	"github.com/elojah/sunspec/model"
+	"github.com/elojah/modbus"
+	"github.com/elojah/sunspec/v2/model"
 )
 
 // marker is "SunS", in the two registers at a SunSpec device's base address: 0x5375 is "Su", 0x6E53 "nS".

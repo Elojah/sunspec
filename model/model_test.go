@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/elojah/sunspec/model"
+	"github.com/elojah/sunspec/v2/model"
 )
 
 func TestLookup(t *testing.T) {

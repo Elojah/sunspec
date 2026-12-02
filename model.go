@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/elojah/sunspec/modbus"
-	"github.com/elojah/sunspec/model"
+	"github.com/elojah/modbus"
+	"github.com/elojah/sunspec/v2/model"
 )
 
 // Model is a model of a device: its header, and its registers as last read, laid out along its definition. It is not

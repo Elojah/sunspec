@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/elojah/sunspec"
-	"github.com/elojah/sunspec/modbus"
-	"github.com/elojah/sunspec/model"
-	"github.com/elojah/sunspec/simulator"
+	"github.com/elojah/modbus"
+	"github.com/elojah/sunspec/v2"
+	"github.com/elojah/sunspec/v2/model"
+	"github.com/elojah/sunspec/v2/simulator"
 )
 
 // A vendor's model, with writable points of 1 and 2 registers, and a read-only one.

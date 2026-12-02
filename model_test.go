@@ -6,9 +6,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/elojah/sunspec"
-	"github.com/elojah/sunspec/modbus"
-	"github.com/elojah/sunspec/model"
+	"github.com/elojah/modbus"
+	"github.com/elojah/sunspec/v2"
+	"github.com/elojah/sunspec/v2/model"
 )
 
 // An inverter's measurements, read through Discover, as the simulator holds them.

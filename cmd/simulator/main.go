@@ -1,7 +1,7 @@
 // Command simulator serves a simulated SunSpec three-phase inverter over Modbus TCP, to test a client against without
 // hardware, until SIGINT or SIGTERM:
 //
-//	go run github.com/elojah/sunspec/cmd/simulator@latest -address :1502 -day 10m
+//	go run github.com/elojah/sunspec/v2/cmd/simulator@latest -address :1502 -day 10m
 //
 // It serves the common model (1) and a three-phase inverter's (103) as holding registers from 40000, to any unit,
 // through a simulator.Simulator. Its output follows a sun rising at 06:00 UTC and setting at 18:00 UTC, of a day lasting
@@ -18,7 +18,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/elojah/sunspec/modbus"
+	"github.com/elojah/modbus"
 )
 
 func main() {

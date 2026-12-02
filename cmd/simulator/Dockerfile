@@ -3,11 +3,13 @@
 #	docker build -f cmd/simulator/Dockerfile .
 #	docker build -f cmd/simulator/Dockerfile https://github.com/Elojah/sunspec.git#v1.2.0
 #
-# The builder runs on the build platform and cross-compiles to the target's, such as --platform linux/arm64. No
-# dependency, so no go.sum and nothing to download.
+# The builder runs on the build platform and cross-compiles to the target's, such as --platform linux/arm64. The
+# modules download before the sources copy, so that a change to the sources keeps their layer.
 FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS builder
 
 WORKDIR /sunspec
+COPY go.mod go.sum ./
+RUN go mod download
 COPY . .
 ARG TARGETOS TARGETARCH
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /simulator ./cmd/simulator

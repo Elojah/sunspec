@@ -16,8 +16,8 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/elojah/sunspec"
-	"github.com/elojah/sunspec/modbus"
+	"github.com/elojah/modbus"
+	"github.com/elojah/sunspec/v2"
 )
 
 // ErrTooLarge is returned by New for models that do not fit between the base address and address 65535.

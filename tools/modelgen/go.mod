@@ -1,7 +1,7 @@
-module github.com/elojah/sunspec/tools/modelgen
+module github.com/elojah/sunspec/v2/tools/modelgen
 
 go 1.26.1
 
-require github.com/elojah/sunspec v0.0.0
+require github.com/elojah/sunspec/v2 v2.0.0
 
-replace github.com/elojah/sunspec => ../..
+replace github.com/elojah/sunspec/v2 => ../..

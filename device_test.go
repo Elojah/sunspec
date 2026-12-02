@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/elojah/sunspec"
-	"github.com/elojah/sunspec/modbus"
-	"github.com/elojah/sunspec/model"
+	"github.com/elojah/modbus"
+	"github.com/elojah/sunspec/v2"
+	"github.com/elojah/sunspec/v2/model"
 )
 
 // Discover finds each model's header after the marker, without reading the models.

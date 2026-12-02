@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/elojah/sunspec/model"
+	"github.com/elojah/sunspec/v2/model"
 )
 
 // Point is a point of a model laid out on its registers: its getters decode the registers the model last read, its

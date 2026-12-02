@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/elojah/sunspec"
-	"github.com/elojah/sunspec/model"
+	"github.com/elojah/sunspec/v2"
+	"github.com/elojah/sunspec/v2/model"
 )
 
 // A model with a point of each type.

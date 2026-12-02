@@ -1,9 +1,10 @@
 # sunspec
 
 [![CI](https://github.com/Elojah/sunspec/actions/workflows/ci.yml/badge.svg)](https://github.com/Elojah/sunspec/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/elojah/sunspec.svg)](https://pkg.go.dev/github.com/elojah/sunspec)
+[![Go Reference](https://pkg.go.dev/badge/github.com/elojah/sunspec/v2.svg)](https://pkg.go.dev/github.com/elojah/sunspec/v2)
 
-Read and write SunSpec devices from Go, such as inverters, meters and batteries, over a Modbus stack of its own.
+Read and write SunSpec devices from Go, such as inverters, meters and batteries, over
+[modbus](https://github.com/elojah/modbus), a Modbus stack of its own.
 
 - **Modbus**: client and server, over TCP, RTU on a serial line, and RTU over TCP, with `context` everywhere.
 - **SunSpec**: discovers a device's models, and decodes its points by name, with their scale factors, types and
@@ -11,10 +12,10 @@ Read and write SunSpec devices from Go, such as inverters, meters and batteries,
 - **Simulator**: a SunSpec device in memory, to test against without hardware, and `cmd/simulator`, an inverter served
   over Modbus TCP.
 - **TinyGo**: runs on a microcontroller, RTU and SunSpec included. Every model fits a Raspberry Pi Pico.
-- No dependency: the standard library only.
+- No dependency but [modbus](https://github.com/elojah/modbus), which has none: the standard library only.
 
 ```sh
-go get github.com/elojah/sunspec
+go get github.com/elojah/sunspec/v2
 ```
 
 ## Quick start
@@ -55,28 +56,21 @@ err = controls.Write(ctx) // sends what changed: one request for neighbouring re
 
 | Package | Holds |
 | --- | --- |
-| [`sunspec`](https://pkg.go.dev/github.com/elojah/sunspec) | `Discover`, `Device`, `Model`, `Group`, `Point`, `NewModel`. |
-| [`modbus`](https://pkg.go.dev/github.com/elojah/sunspec/modbus) | `Client`, `TCPTransport`, `RTUTransport`, `Loopback`, `Serve`, `ServeRTU`, `Memory`. |
-| [`model`](https://pkg.go.dev/github.com/elojah/sunspec/model) | SunSpec's model definitions: `Lookup`, and `Parse` for a vendor's. |
-| [`simulator`](https://pkg.go.dev/github.com/elojah/sunspec/simulator) | `Simulator`, a SunSpec device in memory, which any Modbus server serves, and `Limit`, model 123's power limit. |
-| [`fault`](https://pkg.go.dev/github.com/elojah/sunspec/fault) | `Handler` and `Transport`, a device and a link failing as in the field. |
-| [`record`](https://pkg.go.dev/github.com/elojah/sunspec/record) | `Recorder` and `Replayer`, a real device recorded, then replayed. |
+| [`sunspec`](https://pkg.go.dev/github.com/elojah/sunspec/v2) | `Discover`, `Device`, `Model`, `Group`, `Point`, `NewModel`. |
+| [`model`](https://pkg.go.dev/github.com/elojah/sunspec/v2/model) | SunSpec's model definitions: `Lookup`, and `Parse` for a vendor's. |
+| [`simulator`](https://pkg.go.dev/github.com/elojah/sunspec/v2/simulator) | `Simulator`, a SunSpec device in memory, which any Modbus server serves, and `Limit`, model 123's power limit. |
+| [`modbus`](https://pkg.go.dev/github.com/elojah/modbus) | From [modbus](https://github.com/elojah/modbus): `Client`, `TCPTransport`, `RTUTransport`, `Loopback`, `Serve`, `ServeRTU`, `Memory`. |
+| [`fault`](https://pkg.go.dev/github.com/elojah/modbus/fault) | From [modbus](https://github.com/elojah/modbus): `Handler` and `Transport`, a device and a link failing as in the field. |
+| [`record`](https://pkg.go.dev/github.com/elojah/modbus/record) | From [modbus](https://github.com/elojah/modbus): `Recorder` and `Replayer`, a real device recorded, then replayed. |
 
 ## Modbus
 
+[modbus](https://github.com/elojah/modbus) carries the requests: its README lists the functions, and how to serve a
+`Handler`. `Discover` takes any of its clients, whatever the transport:
+
 ```go
 client := modbus.NewClient(modbus.NewTCPTransport("192.168.1.10:502", modbus.WithTimeout(2*time.Second)))
-registers, err := client.ReadRegisters(ctx, 1, modbus.HoldingRegisters, 40000, 2)
 ```
-
-| Function | Client | Server |
-| --- | --- | --- |
-| 0x01 Read Coils, 0x02 Read Discrete Inputs | `ReadBits` | `Handler.ReadBits` |
-| 0x03 Read Holding Registers, 0x04 Read Input Registers | `ReadRegisters` | `Handler.ReadRegisters` |
-| 0x05 Write Single Coil, 0x0F Write Multiple Coils | `WriteCoil`, `WriteCoils` | `Handler.WriteBits` |
-| 0x06 Write Single Register, 0x10 Write Multiple Registers | `WriteRegister`, `WriteRegisters` | `Handler.WriteRegisters` |
-| 0x17 Read/Write Multiple Registers | `ReadWriteRegisters` | Both, write first |
-| Any other | `Send`, over TCP | `IllegalFunction` |
 
 | Transport | For |
 | --- | --- |
@@ -90,12 +84,7 @@ registers "40001": when reads come back shifted by one, that is why.
 
 Each request is bounded by its `ctx`, and by `WithTimeout`, 1 s by default, after which it fails with
 `context.DeadlineExceeded`. A transport sends one request at a time and retries none, since a write may not be safe to
-repeat. An RTU port's `Read` must take deadlines, or return at once when no byte came, so that a request can time out.
-
-`Serve(ctx, listener, handler)` and `ServeRTU(ctx, port, baudRate, unit, handler)` serve a `Handler`: `Memory` holds
-tables in memory, `Simulator` SunSpec models. A `Handler` returning `ErrNoResponse` answers nothing, as a device that is
-off: the client times out, over a `Loopback` too. `WithMaxConnections(n, overflow)` serves at most n TCP connections, as
-many inverters accept only one: past it, `RefuseNew` closes the new connection, `DropOldest` the oldest.
+repeat.
 
 ## SunSpec
 
@@ -169,7 +158,7 @@ the common model (1) and model 103 from 40000, to any unit. Its output follows a
 `SLEEPING` by night.
 
 ```sh
-go run github.com/elojah/sunspec/cmd/simulator@latest -address :1502 -day 10m  # a day every 10 minutes
+go run github.com/elojah/sunspec/v2/cmd/simulator@latest -address :1502 -day 10m  # a day every 10 minutes
 docker build -t sunspec-simulator -f cmd/simulator/Dockerfile https://github.com/Elojah/sunspec.git#v1.2.0
 docker run -p 502:502 sunspec-simulator -day 10m
 ```
@@ -260,7 +249,7 @@ What drives a simulated device, from devices and grids in the field:
 
 The library builds and runs with TinyGo 0.43.0 or later: `make tinygo` runs the tests and the examples with it, and
 builds the examples for a Raspberry Pi Pico. Every SunSpec model is linked, in about 150 KB of flash, decoded into RAM
-only once used: `examples/04-inverter` takes 268 KB of flash and 8 KB of static RAM. An RTU port on a microcontroller
+only once used: `examples/02-inverter` takes 281 KB of flash and 10 KB of static RAM. An RTU port on a microcontroller
 is its UART, whose `Read` returns at once.
 
 ## Examples
@@ -269,15 +258,15 @@ Each runs with `go run ./examples/NN-name`, against a device simulated in proces
 
 | Example | Shows |
 | --- | --- |
-| [`01-registers`](examples/01-registers) | A Modbus TCP client and server, and an exception. |
-| [`02-rtu`](examples/02-rtu) | RTU on a serial line, a broadcast, and a timeout. |
-| [`03-discover`](examples/03-discover) | `Discover`, and the common model's nameplate. |
-| [`04-inverter`](examples/04-inverter) | Scaled measurements, a state, events, and MPPT modules. |
-| [`05-control`](examples/05-control) | Limiting an inverter's power through its controls. |
-| [`06-vendor-model`](examples/06-vendor-model) | A vendor's model, read with `model.Parse`. |
-| [`07-faults`](examples/07-faults) | An inverter rebooting, a line with noise, and a write whose response is lost, with `fault`. |
-| [`08-limit`](examples/08-limit) | An inverter's output following its power limit, with `simulator.Limit`. |
-| [`09-replay`](examples/09-replay) | An inverter recorded through an outage, then replayed, with `record`. |
+| [`01-discover`](examples/01-discover) | `Discover`, and the common model's nameplate. |
+| [`02-inverter`](examples/02-inverter) | Scaled measurements, a state, events, and MPPT modules. |
+| [`03-control`](examples/03-control) | Limiting an inverter's power through its controls. |
+| [`04-vendor-model`](examples/04-vendor-model) | A vendor's model, read with `model.Parse`. |
+| [`05-faults`](examples/05-faults) | An inverter rebooting, a line with noise, and a write whose response is lost, with `fault`. |
+| [`06-limit`](examples/06-limit) | An inverter's output following its power limit, with `simulator.Limit`. |
+| [`07-replay`](examples/07-replay) | An inverter recorded through an outage, then replayed, with `record`. |
+
+Modbus alone, over TCP and on a serial line, has its examples in [modbus](https://github.com/elojah/modbus).
 
 ## Models
 

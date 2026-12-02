@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/elojah/sunspec"
-	"github.com/elojah/sunspec/modbus"
+	"github.com/elojah/modbus"
+	"github.com/elojah/sunspec/v2"
 )
 
 // ErrMissingPoint is returned by NewLimit for a model that lacks a point it needs.

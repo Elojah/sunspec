@@ -10,10 +10,6 @@ BENCH_BASE        ?= main
 BENCH_DIR          = .bench
 BENCH_FLAGS        = -run '^$$' -bench '$(BENCH)' -benchmem
 
-# How long fuzz runs each target, and the targets, as package:name.
-FUZZ_TIME         ?= 30s
-FUZZ_TARGETS       = ./modbus:FuzzServe ./modbus:FuzzClient ./modbus:FuzzServeRTU ./modbus:FuzzServeTCP ./record:FuzzEntry
-
 # The modules tidy, lint and test cover. tools/modelgen is one of its own, so that the JSON it reads stays out of the
 # library's module.
 MODULES            = . tools/modelgen
@@ -24,12 +20,10 @@ MODELS_REF        ?= 90b4a331dcca1d6eac69c1bead952fddcc5852e0
 MODELS_DIR         = tools/modelgen/json
 
 # The packages tinygo-test covers, the examples tinygo-run and tinygo-build cover, and the board tinygo-build targets.
-# tinygo-run skips 01-registers, which serves TCP on 127.0.0.1:0: TinyGo's listeners report port 0, not the one taken.
 TINYGO             = tinygo
 TINYGO_TARGET     ?= pico
-TINYGO_PACKAGES    = . ./modbus ./model ./simulator ./fault ./record
+TINYGO_PACKAGES    = . ./model ./simulator
 EXAMPLES           = $(patsubst %/,%,$(wildcard examples/*/))
-TINYGO_RUN         = $(filter-out examples/01-registers,$(EXAMPLES))
 # Prints the lines under // Output: in an example's main_test.go, without their //.
 EXAMPLE_OUTPUT     = awk '/\/\/ Output:/ { f = 1; next } f && /^}/ { f = 0 } f { sub(/^\t\/\/ ?/, ""); print }'
 
@@ -71,15 +65,6 @@ test: ## Run tests with race detector, shuffled, with GOMAXPROCS 1 and 4, and ea
 	$(info $(M) running go test) @
 	$Q for m in $(MODULES); do (cd $$m && $(GO) test -cover -race -shuffle=on -cpu 1,4 -v -bench . -benchtime 1x ./...) || exit 1; done
 
-# Fuzz
-.PHONY: fuzz
-fuzz: ## Run each fuzz target for FUZZ_TIME (30s)
-	$(info $(M) running each fuzz target for $(FUZZ_TIME)) @
-	$Q for t in $(FUZZ_TARGETS); do \
-		echo "$(M) $$t"; \
-		$(GO) test -run '^$$' -fuzz "^$${t##*:}\$$" -fuzztime $(FUZZ_TIME) $${t%%:*} || exit 1; \
-	done
-
 # Models
 .PHONY: generate
 generate: ## Generate model/models.go from the vendored definitions
@@ -107,17 +92,17 @@ models: ## Vendor SunSpec's model definitions at MODELS_REF, then generate
 tinygo: tinygo-test tinygo-run tinygo-build ## Run tinygo-test, tinygo-run and tinygo-build
 
 .PHONY: tinygo-test
-tinygo-test: ## Run the tests with TinyGo, but those needing a TCP listener
+tinygo-test: ## Run the tests with TinyGo
 	$(info $(M) running tinygo test) @
 	$Q for p in $(TINYGO_PACKAGES); do $(TINYGO) test $$p || exit 1; done
 
 .PHONY: tinygo-run
 # An example passes if it prints its Example's output block.
-tinygo-run: ## Run each example with TinyGo, but 01-registers, and diff what it prints with its Example's output
+tinygo-run: ## Run each example with TinyGo, and diff what it prints with its Example's output
 	$(info $(M) running each example with tinygo run) @
 	$Q set -e; \
 	out=$$(mktemp -d); trap 'rm -rf "$$out"' EXIT; \
-	for e in $(TINYGO_RUN); do \
+	for e in $(EXAMPLES); do \
 		echo "$(M) $$e"; \
 		$(EXAMPLE_OUTPUT) $$e/main_test.go > "$$out/want"; \
 		$(TINYGO) run ./$$e > "$$out/got"; \

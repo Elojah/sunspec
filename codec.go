@@ -3,7 +3,7 @@ package sunspec
 import (
 	"math"
 
-	"github.com/elojah/sunspec/model"
+	"github.com/elojah/sunspec/v2/model"
 )
 
 // class groups the point types by how their registers decode.

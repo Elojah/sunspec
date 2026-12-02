@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/elojah/sunspec"
-	"github.com/elojah/sunspec/modbus"
+	"github.com/elojah/modbus"
+	"github.com/elojah/sunspec/v2"
 )
 
 // midnight is a day's start, for a day of 24h as for one of 10 minutes.
